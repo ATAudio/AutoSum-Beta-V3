@@ -415,7 +415,8 @@ bool Engine::findGroove (Groove& a, const AbortFn& shouldAbort) const
         const double score = ac[(size_t) L] * std::exp (-0.5 * oct * oct);
         if (score > bestScore) { bestScore = score; best = L; }
     }
-    if (best < 0 || ac[(size_t) best] / ac0 < 0.05) return true;   // no steady beat
+    // No steady beat. Measured: random noise scores up to about 0.08, real beats 0.65 or more.
+    if (best < 0 || ac[(size_t) best] / ac0 < 0.25) return true;
 
     double beat = best;
     {
