@@ -1,0 +1,32 @@
+name: Build plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Engine test
+        run: c++ -std=c++17 -O2 -ISource Tests/EngineTest.cpp Source/SumEngine.cpp -o enginetest && ./enginetest
+
+      - name: Configure
+        run: cmake -B build -G Xcode -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --config Release -- -quiet
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp -R build/AutoSum_artefacts/Release/AU/*.component dist/
+          cp -R build/AutoSum_artefacts/Release/VST3/*.vst3 dist/
+          cd dist && zip -qry ../AutoSum-mac.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoSum-mac
+          path: AutoSum-mac.zip
